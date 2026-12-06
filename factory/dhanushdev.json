@@ -1,0 +1,16 @@
+{
+	"name": "dhanushdev",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "eastus",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "0b976faf-6322-43f7-a684-7901d483ab37",
+		"tenantId": "be63531f-adbe-4e9e-a797-2e6dd8d910ea"
+	}
+}
