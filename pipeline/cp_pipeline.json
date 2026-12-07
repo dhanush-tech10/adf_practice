@@ -24,7 +24,10 @@
 								"value": "@variables('filepath')",
 								"type": "Expression"
 							},
-							"wildcardFileName": "*.csv",
+							"wildcardFileName": {
+								"value": "@variables('filename')",
+								"type": "Expression"
+							},
 							"enablePartitionDiscovery": false
 						},
 						"formatSettings": {
