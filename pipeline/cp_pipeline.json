@@ -55,8 +55,14 @@
 						"referenceName": "ds_input",
 						"type": "DatasetReference",
 						"parameters": {
-							"filepath": "input",
-							"filename": "*.csv"
+							"filepath": {
+								"value": "@variables('filepath')",
+								"type": "Expression"
+							},
+							"filename": {
+								"value": "@variables('filename')",
+								"type": "Expression"
+							}
 						}
 					}
 				],
@@ -69,7 +75,7 @@
 			}
 		],
 		"variables": {
-			"sourcefolder": {
+			"filepath": {
 				"type": "String",
 				"defaultValue": "input"
 			},
