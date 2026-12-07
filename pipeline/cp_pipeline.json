@@ -38,12 +38,7 @@
 						"type": "DelimitedTextSink",
 						"storeSettings": {
 							"type": "AzureBlobFSWriteSettings",
-							"copyBehavior": "PreserveHierarchy",
-							"metadata": [
-								{
-									"value": ""
-								}
-							]
+							"copyBehavior": "PreserveHierarchy"
 						},
 						"formatSettings": {
 							"type": "DelimitedTextWriteSettings",
@@ -86,7 +81,7 @@
 			},
 			"filename": {
 				"type": "String",
-				"defaultValue": ".txt"
+				"defaultValue": ".csv"
 			}
 		},
 		"annotations": [],
