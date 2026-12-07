@@ -20,6 +20,7 @@
 						"storeSettings": {
 							"type": "AzureBlobFSReadSettings",
 							"recursive": true,
+							"wildcardFolderPath": "input",
 							"enablePartitionDiscovery": false
 						},
 						"formatSettings": {
@@ -29,7 +30,13 @@
 					"sink": {
 						"type": "DelimitedTextSink",
 						"storeSettings": {
-							"type": "AzureBlobFSWriteSettings"
+							"type": "AzureBlobFSWriteSettings",
+							"copyBehavior": "PreserveHierarchy",
+							"metadata": [
+								{
+									"value": ""
+								}
+							]
 						},
 						"formatSettings": {
 							"type": "DelimitedTextWriteSettings",
@@ -49,7 +56,7 @@
 				},
 				"inputs": [
 					{
-						"referenceName": "ds_customer",
+						"referenceName": "ds_input",
 						"type": "DatasetReference"
 					}
 				],
@@ -61,6 +68,16 @@
 				]
 			}
 		],
+		"variables": {
+			"sourcefolder": {
+				"type": "String",
+				"defaultValue": "input"
+			},
+			"filename": {
+				"type": "String",
+				"defaultValue": ".txt"
+			}
+		},
 		"annotations": [],
 		"lastPublishTime": "2026-12-06T07:05:03Z"
 	},
