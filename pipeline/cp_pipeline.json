@@ -69,7 +69,10 @@
 				"outputs": [
 					{
 						"referenceName": "ds_output",
-						"type": "DatasetReference"
+						"type": "DatasetReference",
+						"parameters": {
+							"filepath": "output"
+						}
 					}
 				]
 			}
