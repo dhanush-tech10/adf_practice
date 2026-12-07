@@ -18,48 +18,7 @@
 			"firstRowAsHeader": true,
 			"quoteChar": "\""
 		},
-		"schema": [
-			{
-				"name": "customer_id",
-				"type": "String"
-			},
-			{
-				"name": "customer_name",
-				"type": "String"
-			},
-			{
-				"name": "email",
-				"type": "String"
-			},
-			{
-				"name": "city",
-				"type": "String"
-			},
-			{
-				"name": "state",
-				"type": "String"
-			},
-			{
-				"name": "postal_code",
-				"type": "String"
-			},
-			{
-				"name": "registration_date",
-				"type": "String"
-			},
-			{
-				"name": "status",
-				"type": "String"
-			},
-			{
-				"name": "source_system",
-				"type": "String"
-			},
-			{
-				"name": "age",
-				"type": "String"
-			}
-		]
+		"schema": []
 	},
 	"type": "Microsoft.DataFactory/factories/datasets"
 }

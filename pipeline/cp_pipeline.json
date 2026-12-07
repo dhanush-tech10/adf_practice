@@ -64,7 +64,11 @@
 				"inputs": [
 					{
 						"referenceName": "ds_input",
-						"type": "DatasetReference"
+						"type": "DatasetReference",
+						"parameters": {
+							"filepath": "input",
+							"filename": ".csv"
+						}
 					}
 				],
 				"outputs": [
