@@ -301,7 +301,7 @@
 				"parameters": {
 					"folder_input": {
 						"type": "string",
-						"defaultValue": "*csv"
+						"defaultValue": "PRESERVE_HIERARCHY/INPUT"
 					}
 				},
 				"variables": {
