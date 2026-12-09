@@ -1,0 +1,23 @@
+{
+	"name": "ds_sales_output",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_salesdata",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "DelimitedText",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"folderPath": "FLATTEN_HIERARCHY/flatten_output",
+				"fileSystem": "salesdata"
+			},
+			"columnDelimiter": ",",
+			"escapeChar": "\\",
+			"firstRowAsHeader": true,
+			"quoteChar": "\""
+		},
+		"schema": []
+	}
+}
