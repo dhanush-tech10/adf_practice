@@ -21,7 +21,7 @@
 							"type": "AzureBlobFSReadSettings",
 							"recursive": true,
 							"wildcardFolderPath": "input",
-							"wildcardFileName": "*csv",
+							"wildcardFileName": "customers.csv",
 							"enablePartitionDiscovery": false
 						},
 						"formatSettings": {
@@ -55,7 +55,7 @@
 						"type": "DatasetReference",
 						"parameters": {
 							"filepath": "input",
-							"filename": "*csv"
+							"filename": "customers.csv "
 						}
 					}
 				],
@@ -127,19 +127,52 @@
 						"type": "DatasetReference",
 						"parameters": {
 							"filepath": "input",
-							"filename": "*csv"
+							"filename": "customers.csv"
 						}
 					}
 				],
 				"outputs": [
 					{
-						"referenceName": "ds_output",
-						"type": "DatasetReference",
-						"parameters": {
-							"filepath": "output"
-						}
+						"referenceName": "ds_archive",
+						"type": "DatasetReference"
 					}
 				]
+			},
+			{
+				"name": "Delete1",
+				"type": "Delete",
+				"dependsOn": [
+					{
+						"activity": "Copy data2",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"dataset": {
+						"referenceName": "ds_input",
+						"type": "DatasetReference",
+						"parameters": {
+							"filepath": "input",
+							"filename": "customers.csv"
+						}
+					},
+					"enableLogging": false,
+					"storeSettings": {
+						"type": "AzureBlobFSReadSettings",
+						"recursive": true,
+						"enablePartitionDiscovery": false
+					}
+				}
 			}
 		],
 		"annotations": []

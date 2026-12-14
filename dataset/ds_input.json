@@ -20,6 +20,7 @@
 		"typeProperties": {
 			"location": {
 				"type": "AzureBlobFSLocation",
+				"fileName": "customers.csv",
 				"folderPath": {
 					"value": "@dataset().filepath",
 					"type": "Expression"
