@@ -6,40 +6,46 @@
 			"sources": [
 				{
 					"dataset": {
-						"referenceName": "all_input",
+						"referenceName": "orderitems_ds",
 						"type": "DatasetReference"
 					},
-					"name": "allinput"
+					"name": "orders"
 				},
 				{
 					"dataset": {
 						"referenceName": "ds_archive",
 						"type": "DatasetReference"
 					},
-					"name": "source1"
+					"name": "payments"
 				}
 			],
 			"sinks": [],
-			"transformations": [],
+			"transformations": [
+				{
+					"name": "join1"
+				}
+			],
 			"scriptLines": [
 				"source(output(",
-				"          customer_id as string,",
-				"          customer_name as string,",
-				"          email as string,",
-				"          city as string,",
-				"          state as string,",
-				"          postal_code as string,",
-				"          registration_date as string,",
-				"          status as string,",
-				"          source_system as string,",
-				"          age as string",
+				"          order_item_id as string,",
+				"          order_id as string,",
+				"          product_id as string,",
+				"          quantity as string,",
+				"          unit_price as string,",
+				"          discount_pct as string,",
+				"          line_amount as string",
 				"     ),",
 				"     allowSchemaDrift: true,",
 				"     validateSchema: false,",
-				"     ignoreNoFilesFound: false) ~> allinput",
+				"     ignoreNoFilesFound: false) ~> orders",
 				"source(allowSchemaDrift: true,",
 				"     validateSchema: false,",
-				"     ignoreNoFilesFound: false) ~> source1"
+				"     ignoreNoFilesFound: false) ~> payments",
+				"orders, payments join(order_id === ERROR_FUNCTION(''),",
+				"     joinType:'left',",
+				"     matchType:'exact',",
+				"     ignoreSpaces: false,",
+				"     broadcast: 'auto')~> join1"
 			]
 		}
 	}
