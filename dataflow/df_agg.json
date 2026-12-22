@@ -29,7 +29,7 @@
 			"sinks": [
 				{
 					"dataset": {
-						"referenceName": "agg_output",
+						"referenceName": "ds_sql",
 						"type": "DatasetReference"
 					},
 					"name": "aggoutput"
@@ -88,7 +88,7 @@
 				"     validateSchema: false,",
 				"     ignoreNoFilesFound: false) ~> srcpayments",
 				"srcorders, srccust join(srcorders@customer_id == srccust@customer_id,",
-				"     joinType:'inner',",
+				"     joinType:'right',",
 				"     matchType:'exact',",
 				"     ignoreSpaces: false,",
 				"     broadcast: 'auto')~> joinordercust",
@@ -123,15 +123,21 @@
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> selectcols",
-				"selectcols aggregate(total_paid = sum(amount),",
+				"selectcols aggregate(groupBy(customer_id),",
+				"     total_paid = sum(amount),",
 				"          order_count = countDistinct(order_id)) ~> aggcustomer",
 				"aggcustomer sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
-				"     umask: 0022,",
-				"     preCommands: [],",
-				"     postCommands: [],",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
 				"     skipDuplicateMapInputs: true,",
-				"     skipDuplicateMapOutputs: true) ~> aggoutput"
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     preCommands: [],",
+				"     postCommands: []) ~> aggoutput"
 			]
 		}
 	}

@@ -2,7 +2,7 @@
 	"name": "ds_customer",
 	"properties": {
 		"linkedServiceName": {
-			"referenceName": "AzureDataLakeStorage2",
+			"referenceName": "ls_newdec",
 			"type": "LinkedServiceReference"
 		},
 		"annotations": [],
@@ -12,7 +12,7 @@
 				"type": "AzureBlobFSLocation",
 				"fileName": "customers.csv",
 				"folderPath": "input",
-				"fileSystem": "trainingcontainer"
+				"fileSystem": "trainingdec"
 			},
 			"columnDelimiter": ",",
 			"escapeChar": "\\",
