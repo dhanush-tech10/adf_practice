@@ -5,15 +5,31 @@
 		"typeProperties": {
 			"sources": [
 				{
+					"dataset": {
+						"referenceName": "ds_orders",
+						"type": "DatasetReference"
+					},
 					"name": "orders"
 				},
 				{
+					"dataset": {
+						"referenceName": "orderitems_ds",
+						"type": "DatasetReference"
+					},
 					"name": "orderItems"
 				},
 				{
+					"dataset": {
+						"referenceName": "ds_products",
+						"type": "DatasetReference"
+					},
 					"name": "products"
 				},
 				{
+					"dataset": {
+						"referenceName": "ds_customer",
+						"type": "DatasetReference"
+					},
 					"name": "customers"
 				}
 			],
@@ -106,29 +122,32 @@
 				"          channel as string",
 				"     ),",
 				"     allowSchemaDrift: true,",
-				"     validateSchema: false) ~> orders",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> orders",
 				"source(output(",
 				"          order_item_id as string,",
 				"          order_id as string,",
 				"          product_id as string,",
-				"          quantity as integer,",
-				"          unit_price as double,",
-				"          discount_pct as double,",
-				"          line_amount as double",
+				"          quantity as string,",
+				"          unit_price as string,",
+				"          discount_pct as string,",
+				"          line_amount as string",
 				"     ),",
 				"     allowSchemaDrift: true,",
-				"     validateSchema: false) ~> orderItems",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> orderItems",
 				"source(output(",
 				"          product_id as string,",
 				"          product_name as string,",
 				"          category as string,",
 				"          subcategory as string,",
-				"          list_price as double,",
-				"          cost_price as double,",
+				"          list_price as string,",
+				"          cost_price as string,",
 				"          status as string",
 				"     ),",
 				"     allowSchemaDrift: true,",
-				"     validateSchema: false) ~> products",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> products",
 				"source(output(",
 				"          customer_id as string,",
 				"          customer_name as string,",
@@ -142,7 +161,8 @@
 				"          age as string",
 				"     ),",
 				"     allowSchemaDrift: true,",
-				"     validateSchema: false) ~> customers",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> customers",
 				"orders derive(order_date = toDate(substring(order_ts, 1, 10), 'yyyy-MM-dd')) ~> ordersDated",
 				"ordersDated aggregate(groupBy(order_date),",
 				"     orders_placed = count(),",
