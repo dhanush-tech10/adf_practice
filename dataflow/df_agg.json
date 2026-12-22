@@ -1,0 +1,138 @@
+{
+	"name": "df_agg",
+	"properties": {
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "ds_orders",
+						"type": "DatasetReference"
+					},
+					"name": "srcorders"
+				},
+				{
+					"dataset": {
+						"referenceName": "ds_customer",
+						"type": "DatasetReference"
+					},
+					"name": "srccust"
+				},
+				{
+					"dataset": {
+						"referenceName": "ds_payments",
+						"type": "DatasetReference"
+					},
+					"name": "srcpayments"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "agg_output",
+						"type": "DatasetReference"
+					},
+					"name": "aggoutput"
+				}
+			],
+			"transformations": [
+				{
+					"name": "joinordercust"
+				},
+				{
+					"name": "joinpayments"
+				},
+				{
+					"name": "selectcols"
+				},
+				{
+					"name": "aggcustomer"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          order_id as long,",
+				"          customer_id as string,",
+				"          order_ts as string,",
+				"          order_status as string,",
+				"          shipping_city as string,",
+				"          channel as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> srcorders",
+				"source(output(",
+				"          customer_id as string,",
+				"          customer_name as string,",
+				"          email as string,",
+				"          city as string,",
+				"          state as string,",
+				"          postal_code as string,",
+				"          registration_date as timestamp,",
+				"          status as string,",
+				"          source_system as string,",
+				"          age as integer",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> srccust",
+				"source(output(",
+				"          payment_id as string,",
+				"          order_id as long,",
+				"          payment_mode as string,",
+				"          amount as long,",
+				"          payment_status as string,",
+				"          payment_ts as timestamp",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> srcpayments",
+				"srcorders, srccust join(srcorders@customer_id == srccust@customer_id,",
+				"     joinType:'inner',",
+				"     matchType:'exact',",
+				"     ignoreSpaces: false,",
+				"     broadcast: 'auto')~> joinordercust",
+				"joinordercust, srcpayments join(srcorders@order_id == srcpayments@order_id,",
+				"     joinType:'left',",
+				"     matchType:'exact',",
+				"     ignoreSpaces: false,",
+				"     broadcast: 'auto')~> joinpayments",
+				"joinpayments select(mapColumn(",
+				"          order_id = srcorders@order_id,",
+				"          customer_id = srcorders@customer_id,",
+				"          order_ts,",
+				"          order_status,",
+				"          shipping_city,",
+				"          channel,",
+				"          customer_id = srccust@customer_id,",
+				"          customer_name,",
+				"          email,",
+				"          city,",
+				"          state,",
+				"          postal_code,",
+				"          registration_date,",
+				"          status,",
+				"          source_system,",
+				"          age,",
+				"          payment_id,",
+				"          order_id = srcpayments@order_id,",
+				"          payment_mode,",
+				"          amount,",
+				"          payment_status,",
+				"          payment_ts",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> selectcols",
+				"selectcols aggregate(total_paid = sum(amount),",
+				"          order_count = countDistinct(order_id)) ~> aggcustomer",
+				"aggcustomer sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     umask: 0022,",
+				"     preCommands: [],",
+				"     postCommands: [],",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> aggoutput"
+			]
+		}
+	}
+}
