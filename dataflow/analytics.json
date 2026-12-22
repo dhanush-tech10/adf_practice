@@ -1,0 +1,281 @@
+{
+	"name": "analytics",
+	"properties": {
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"name": "orders"
+				},
+				{
+					"name": "orderItems"
+				},
+				{
+					"name": "products"
+				},
+				{
+					"name": "customers"
+				}
+			],
+			"sinks": [
+				{
+					"name": "sinkDailyUnits"
+				},
+				{
+					"name": "sinkTop2"
+				},
+				{
+					"name": "sinkOrderCount"
+				},
+				{
+					"name": "sinkDailyProfit"
+				},
+				{
+					"name": "sinkCustomerProfit"
+				}
+			],
+			"transformations": [
+				{
+					"name": "ordersDated"
+				},
+				{
+					"name": "ordersPerDayAgg"
+				},
+				{
+					"name": "ordersPerDaySorted"
+				},
+				{
+					"name": "validOrders"
+				},
+				{
+					"name": "ordersSel"
+				},
+				{
+					"name": "productsSel"
+				},
+				{
+					"name": "customersSel"
+				},
+				{
+					"name": "joinOrders"
+				},
+				{
+					"name": "joinProducts"
+				},
+				{
+					"name": "joinCustomers"
+				},
+				{
+					"name": "enriched"
+				},
+				{
+					"name": "dailyProduct"
+				},
+				{
+					"name": "dailyProductSorted"
+				},
+				{
+					"name": "dailyUnitsSel"
+				},
+				{
+					"name": "dailyProfitSel"
+				},
+				{
+					"name": "ranked"
+				},
+				{
+					"name": "top2"
+				},
+				{
+					"name": "top2Sorted"
+				},
+				{
+					"name": "customerProduct"
+				},
+				{
+					"name": "customerProductSorted"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          order_id as string,",
+				"          customer_id as string,",
+				"          order_ts as string,",
+				"          order_status as string,",
+				"          shipping_city as string,",
+				"          channel as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false) ~> orders",
+				"source(output(",
+				"          order_item_id as string,",
+				"          order_id as string,",
+				"          product_id as string,",
+				"          quantity as integer,",
+				"          unit_price as double,",
+				"          discount_pct as double,",
+				"          line_amount as double",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false) ~> orderItems",
+				"source(output(",
+				"          product_id as string,",
+				"          product_name as string,",
+				"          category as string,",
+				"          subcategory as string,",
+				"          list_price as double,",
+				"          cost_price as double,",
+				"          status as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false) ~> products",
+				"source(output(",
+				"          customer_id as string,",
+				"          customer_name as string,",
+				"          email as string,",
+				"          city as string,",
+				"          state as string,",
+				"          postal_code as string,",
+				"          registration_date as string,",
+				"          status as string,",
+				"          source_system as string,",
+				"          age as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false) ~> customers",
+				"orders derive(order_date = toDate(substring(order_ts, 1, 10), 'yyyy-MM-dd')) ~> ordersDated",
+				"ordersDated aggregate(groupBy(order_date),",
+				"     orders_placed = count(),",
+				"          cancelled_orders = countIf(upper(trim(order_status)) == 'CANCELLED'),",
+				"          valid_orders = countIf(upper(trim(order_status)) != 'CANCELLED')) ~> ordersPerDayAgg",
+				"ordersPerDayAgg sort(asc(order_date, true)) ~> ordersPerDaySorted",
+				"ordersDated filter(upper(trim(order_status)) != 'CANCELLED') ~> validOrders",
+				"validOrders select(mapColumn(",
+				"          o_order_id = order_id,",
+				"          customer_id,",
+				"          order_date",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> ordersSel",
+				"products select(mapColumn(",
+				"          p_product_id = product_id,",
+				"          product_name,",
+				"          cost_price",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> productsSel",
+				"customers select(mapColumn(",
+				"          c_customer_id = customer_id,",
+				"          customer_name",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> customersSel",
+				"orderItems, ordersSel join(order_id == o_order_id,",
+				"     joinType:'inner',",
+				"     matchType:'exact',",
+				"     ignoreSpaces: false,",
+				"     broadcast: 'auto')~> joinOrders",
+				"joinOrders, productsSel join(product_id == p_product_id,",
+				"     joinType:'inner',",
+				"     matchType:'exact',",
+				"     ignoreSpaces: false,",
+				"     broadcast: 'auto')~> joinProducts",
+				"joinProducts, customersSel join(customer_id == c_customer_id,",
+				"     joinType:'inner',",
+				"     matchType:'exact',",
+				"     ignoreSpaces: false,",
+				"     broadcast: 'auto')~> joinCustomers",
+				"joinCustomers derive(line_cost = quantity * cost_price,",
+				"          line_profit = line_amount - (quantity * cost_price)) ~> enriched",
+				"enriched aggregate(groupBy(order_date,",
+				"          product_id,",
+				"          product_name),",
+				"     units_sold = sum(quantity),",
+				"          times_ordered = countDistinct(order_id),",
+				"          revenue = round(sum(line_amount), 2),",
+				"          total_cost = round(sum(line_cost), 2),",
+				"          profit = round(sum(line_profit), 2)) ~> dailyProduct",
+				"dailyProduct sort(asc(order_date, true),",
+				"     asc(product_id, true)) ~> dailyProductSorted",
+				"dailyProductSorted select(mapColumn(",
+				"          order_date,",
+				"          product_id,",
+				"          product_name,",
+				"          units_sold,",
+				"          times_ordered",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> dailyUnitsSel",
+				"dailyProductSorted select(mapColumn(",
+				"          order_date,",
+				"          product_id,",
+				"          product_name,",
+				"          revenue,",
+				"          total_cost,",
+				"          profit",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> dailyProfitSel",
+				"dailyProduct window(over(order_date),",
+				"     asc(order_date, true),",
+				"     desc(units_sold, true),",
+				"     desc(revenue, true),",
+				"     asc(product_id, true),",
+				"     product_rank = rowNumber()) ~> ranked",
+				"ranked filter(product_rank <= 2) ~> top2",
+				"top2 sort(asc(order_date, true),",
+				"     asc(product_rank, true)) ~> top2Sorted",
+				"enriched aggregate(groupBy(customer_id,",
+				"          customer_name,",
+				"          product_id,",
+				"          product_name),",
+				"     units_sold = sum(quantity),",
+				"          revenue = round(sum(line_amount), 2),",
+				"          total_cost = round(sum(line_cost), 2),",
+				"          profit = round(sum(line_profit), 2)) ~> customerProduct",
+				"customerProduct sort(asc(customer_id, true),",
+				"     asc(product_id, true)) ~> customerProductSorted",
+				"dailyUnitsSel sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     partitionFileNames:['daily_product_units_sold.csv'],",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     partitionBy('hash', 1),",
+				"     preCommands: [],",
+				"     postCommands: []) ~> sinkDailyUnits",
+				"top2Sorted sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     partitionFileNames:['daily_top2_products.csv'],",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     partitionBy('hash', 1),",
+				"     preCommands: [],",
+				"     postCommands: []) ~> sinkTop2",
+				"ordersPerDaySorted sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     partitionFileNames:['daily_order_count.csv'],",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     partitionBy('hash', 1),",
+				"     preCommands: [],",
+				"     postCommands: []) ~> sinkOrderCount",
+				"dailyProfitSel sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     partitionFileNames:['daily_product_profit.csv'],",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     partitionBy('hash', 1),",
+				"     preCommands: [],",
+				"     postCommands: []) ~> sinkDailyProfit",
+				"customerProductSorted sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     partitionFileNames:['customer_product_profit.csv'],",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     partitionBy('hash', 1),",
+				"     preCommands: [],",
+				"     postCommands: []) ~> sinkCustomerProfit"
+			]
+		}
+	}
+}
