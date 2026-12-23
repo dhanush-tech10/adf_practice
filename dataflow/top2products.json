@@ -1,0 +1,136 @@
+{
+	"name": "top2products",
+	"properties": {
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "ds_orders",
+						"type": "DatasetReference"
+					},
+					"name": "srcorders"
+				},
+				{
+					"dataset": {
+						"referenceName": "ds_orderitems",
+						"type": "DatasetReference"
+					},
+					"name": "srcorditems"
+				},
+				{
+					"dataset": {
+						"referenceName": "ds_products",
+						"type": "DatasetReference"
+					},
+					"name": "srcproducts"
+				}
+			],
+			"sinks": [
+				{
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "orderorderitems"
+				},
+				{
+					"name": "joinproducts"
+				},
+				{
+					"name": "derivedColumn1"
+				},
+				{
+					"name": "select1"
+				},
+				{
+					"name": "aggregate1"
+				},
+				{
+					"name": "window1"
+				},
+				{
+					"name": "filter1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          order_id as string,",
+				"          customer_id as string,",
+				"          order_ts as timestamp,",
+				"          order_status as string,",
+				"          shipping_city as string,",
+				"          channel as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> srcorders",
+				"source(output(",
+				"          order_item_id as string,",
+				"          order_id as string,",
+				"          product_id as string,",
+				"          quantity as string,",
+				"          unit_price as string,",
+				"          discount_pct as string,",
+				"          line_amount as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> srcorditems",
+				"source(output(",
+				"          product_id as string,",
+				"          product_name as string,",
+				"          category as string,",
+				"          subcategory as string,",
+				"          list_price as string,",
+				"          cost_price as string,",
+				"          status as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> srcproducts",
+				"srcorders, srcorditems join(srcorders@order_id == srcorditems@order_id,",
+				"     joinType:'inner',",
+				"     matchType:'exact',",
+				"     ignoreSpaces: false,",
+				"     broadcast: 'auto')~> orderorderitems",
+				"orderorderitems, srcproducts join(srcorditems@product_id == srcproducts@product_id,",
+				"     joinType:'inner',",
+				"     matchType:'exact',",
+				"     ignoreSpaces: false,",
+				"     broadcast: 'auto')~> joinproducts",
+				"joinproducts derive(sale_date = toDate(order_ts)) ~> derivedColumn1",
+				"derivedColumn1 select(mapColumn(",
+				"          order_id = srcorders@order_id,",
+				"          customer_id,",
+				"          order_item_id,",
+				"          order_id = srcorditems@order_id,",
+				"          product_id = srcorditems@product_id,",
+				"          quantity,",
+				"          unit_price,",
+				"          line_amount,",
+				"          product_id = srcproducts@product_id,",
+				"          product_name,",
+				"          category,",
+				"          list_price,",
+				"          cost_price,",
+				"          sale_date",
+				"     ),",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> select1",
+				"select1 aggregate(groupBy(sale_date,",
+				"          product_id),",
+				"     units_sold = sum(toInteger(quantity))) ~> aggregate1",
+				"aggregate1 window(over(sale_date),",
+				"     desc(units_sold, true),",
+				"     rank = rowNumber()) ~> window1",
+				"window1 filter(rank<=2) ~> filter1",
+				"filter1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> sink1"
+			]
+		}
+	}
+}
