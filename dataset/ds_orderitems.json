@@ -1,0 +1,53 @@
+{
+	"name": "ds_orderitems",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "ls_newdec",
+			"type": "LinkedServiceReference"
+		},
+		"annotations": [],
+		"type": "DelimitedText",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileName": "order_items.csv",
+				"folderPath": "input",
+				"fileSystem": "trainingdec"
+			},
+			"columnDelimiter": ",",
+			"escapeChar": "\\",
+			"firstRowAsHeader": true,
+			"quoteChar": "\""
+		},
+		"schema": [
+			{
+				"name": "order_item_id",
+				"type": "String"
+			},
+			{
+				"name": "order_id",
+				"type": "String"
+			},
+			{
+				"name": "product_id",
+				"type": "String"
+			},
+			{
+				"name": "quantity",
+				"type": "String"
+			},
+			{
+				"name": "unit_price",
+				"type": "String"
+			},
+			{
+				"name": "discount_pct",
+				"type": "String"
+			},
+			{
+				"name": "line_amount",
+				"type": "String"
+			}
+		]
+	}
+}
