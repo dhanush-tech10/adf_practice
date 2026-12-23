@@ -26,7 +26,11 @@
 					"name": "srcproducts"
 				}
 			],
-			"sinks": [],
+			"sinks": [
+				{
+					"name": "sink1"
+				}
+			],
 			"transformations": [
 				{
 					"name": "filter1"
@@ -96,7 +100,11 @@
 				"derivedColumn1 aggregate(groupBy(sale_date,",
 				"          srcorderitems@product_id,",
 				"          product_name),",
-				"     total_profit = round(sum(profit), 2)) ~> aggregate1"
+				"     total_profit = round(sum(profit), 2)) ~> aggregate1",
+				"aggregate1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true) ~> sink1"
 			]
 		}
 	}
