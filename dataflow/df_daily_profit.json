@@ -1,0 +1,103 @@
+{
+	"name": "df_daily_profit",
+	"properties": {
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "ds_orders",
+						"type": "DatasetReference"
+					},
+					"name": "srcorders"
+				},
+				{
+					"dataset": {
+						"referenceName": "ds_orderitems",
+						"type": "DatasetReference"
+					},
+					"name": "srcorderitems"
+				},
+				{
+					"dataset": {
+						"referenceName": "ds_products",
+						"type": "DatasetReference"
+					},
+					"name": "srcproducts"
+				}
+			],
+			"sinks": [],
+			"transformations": [
+				{
+					"name": "filter1"
+				},
+				{
+					"name": "joinorderitems"
+				},
+				{
+					"name": "joinproducts"
+				},
+				{
+					"name": "derivedColumn1"
+				},
+				{
+					"name": "aggregate1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          order_id as string,",
+				"          customer_id as string,",
+				"          order_ts as string,",
+				"          order_status as string,",
+				"          shipping_city as string,",
+				"          channel as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> srcorders",
+				"source(output(",
+				"          order_item_id as string,",
+				"          order_id as string,",
+				"          product_id as string,",
+				"          quantity as string,",
+				"          unit_price as string,",
+				"          discount_pct as string,",
+				"          line_amount as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> srcorderitems",
+				"source(output(",
+				"          product_id as string,",
+				"          product_name as string,",
+				"          category as string,",
+				"          subcategory as string,",
+				"          list_price as string,",
+				"          cost_price as string,",
+				"          status as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     ignoreNoFilesFound: false) ~> srcproducts",
+				"srcorders filter(order_status != 'CANCELLED') ~> filter1",
+				"filter1, srcorderitems join(srcorders@order_id == srcorderitems@order_id,",
+				"     joinType:'inner',",
+				"     matchType:'exact',",
+				"     ignoreSpaces: false,",
+				"     broadcast: 'auto')~> joinorderitems",
+				"joinorderitems, srcproducts join(srcorderitems@product_id == srcproducts@product_id,",
+				"     joinType:'inner',",
+				"     matchType:'exact',",
+				"     ignoreSpaces: false,",
+				"     broadcast: 'auto')~> joinproducts",
+				"joinproducts derive(sale_date = toDate(order_ts),",
+				"          profit = toDouble(line_amount) - toDouble(cost_price) * toInteger(quantity)) ~> derivedColumn1",
+				"derivedColumn1 aggregate(groupBy(sale_date,",
+				"          srcorderitems@product_id,",
+				"          product_name),",
+				"     total_profit = round(sum(profit), 2)) ~> aggregate1"
+			]
+		}
+	}
+}
