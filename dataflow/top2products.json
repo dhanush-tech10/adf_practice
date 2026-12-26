@@ -52,6 +52,9 @@
 				},
 				{
 					"name": "filter1"
+				},
+				{
+					"name": "pivot1"
 				}
 			],
 			"scriptLines": [
@@ -126,7 +129,12 @@
 				"     desc(units_sold, true),",
 				"     rank = rowNumber()) ~> window1",
 				"window1 filter(rank<=2) ~> filter1",
-				"filter1 sink(allowSchemaDrift: true,",
+				"filter1 pivot(groupBy(sale_date),",
+				"     pivotBy(product_id),",
+				"     {} = sum(units_sold),",
+				"     columnNaming: '$N$V',",
+				"     lateral: true) ~> pivot1",
+				"pivot1 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> sink1"
